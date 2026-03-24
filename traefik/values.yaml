@@ -1,0 +1,51 @@
+# Optional (keeps you from accidentally using Ingress)
+providers:
+  kubernetesIngress:
+    enabled: false
+  kubernetesGateway:
+    enabled: true
+
+service:
+  type: LoadBalancer
+
+ports:
+  web:
+    port: 8081
+    expose:
+      default: true
+  websecure:
+    port: 8443
+    expose:
+      default: true
+
+gatewayClass:
+  enabled: true
+  name: traefik
+
+ingressRoute:
+  dashboard:
+    enabled: true
+
+rbac:
+  enabled: true
+
+gateway:
+  enabled: true
+  name: traefik-gateway
+  listeners:
+    web:
+      port: 8081
+      protocol: HTTP
+      namespacePolicy:
+        from: All
+
+    websecure:
+      port: 8443
+      protocol: HTTPS
+      namespacePolicy:
+        from: All
+      mode: Terminate
+      certificateRefs:
+        - kind: Secret
+          group: ""
+          name: local-selfsigned-tls
